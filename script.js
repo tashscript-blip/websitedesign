@@ -5,10 +5,11 @@
 
   // --- Quantum clock: live local time ---
   var clockEl = document.getElementById('quantum-clock');
+  var visitorTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
   function tickClock() {
     if (!clockEl) return;
     var now = new Date();
-    clockEl.textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    clockEl.textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit', timeZone: visitorTz, timeZoneName: 'short' });
   }
   tickClock();
   setInterval(tickClock, 1000);

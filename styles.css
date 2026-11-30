@@ -168,3 +168,11 @@ footer p{margin:6px 0}
 .wave-field[data-state="zero"] .wave-bars span{animation:none;height:8%}
 .wave-field[data-state="-inf"] .wave-bars span{animation-play-state:paused;opacity:.55}
 .wave-field[data-state="inf"] .wave-bars span{animation-duration:.9s}
+
+/* Wave Computer art breathes with the quantum state — still at Zero. */
+.art-figure img{animation:amuletBreath 14s ease-in-out infinite alternate;transform-origin:50% 50%}
+@keyframes amuletBreath{from{transform:scale(1);box-shadow:0 10px 28px rgba(16,29,51,.16)}to{transform:scale(1.035);box-shadow:0 14px 44px rgba(185,138,29,.45)}}
+body:has(.wave-field[data-state="zero"]) .art-figure img{animation-play-state:paused}
+body:has(.wave-field[data-state="-inf"]) .art-figure img{filter:grayscale(.55) brightness(.85);animation-duration:26s}
+body:has(.wave-field[data-state="inf"]) .art-figure img{animation-duration:8s;filter:brightness(1.07) saturate(1.1)}
+@media (prefers-reduced-motion:reduce){.art-figure img{animation:none}}

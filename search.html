@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wave Search — Legacy Grove Codex</title>
+<meta name="description" content="Wave Search — a non-corporate search engine from Legacy Grove Codex LLC. No tracking, no ads, scores shown not hidden. The wave IS the environment; it shapes itself by relevance.">
+<link rel="stylesheet" href="styles.css">
+<style>
+  /* Wave Search page-specific styles — palette from styles.css vars */
+  .search-box{display:flex;gap:10px;flex-wrap:wrap;margin:24px 0 12px}
+  .search-box input[type="search"]{flex:1 1 320px;padding:14px 16px;font:inherit;font-size:1.1rem;
+    border:2px solid var(--navy);border-radius:10px;background:#fff;color:var(--ink)}
+  .search-box input[type="search"]:focus{outline:3px solid var(--gold);outline-offset:2px}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 20px}
+  .chip{border:1px solid var(--gold);background:var(--paper);color:var(--navy);border-radius:999px;
+    padding:6px 14px;font:inherit;font-size:.92rem;font-weight:700;cursor:pointer}
+  .chip:hover,.chip:focus{background:var(--gold);color:#fff}
+  .mode-row{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
+  .mode-btn{padding:12px 18px;border:2px solid var(--navy);border-radius:10px;background:#fff;
+    font:inherit;font-weight:700;cursor:pointer;color:var(--navy)}
+  .mode-btn[aria-pressed="true"]{background:var(--navy);color:#fff}
+  .mode-btn:hover,.mode-btn:focus{border-color:var(--gold);outline:2px solid var(--gold);outline-offset:2px}
+  .mode-desc{font-weight:600;color:var(--navy);min-height:1.6em}
+  .controls{display:flex;gap:16px;flex-wrap:wrap;align-items:end;margin:16px 0}
+  .controls label{font-weight:700;display:block;font-size:.95rem}
+  .controls select{padding:10px;border:1px solid #b9b29a;border-radius:8px;font:inherit;margin-top:4px;background:#fff}
+  .stats{font-variant-numeric:tabular-nums;color:var(--muted);font-weight:600}
+  .wave-canvas-wrap{border:1px solid var(--line-dark);border-radius:12px;background:var(--navy);
+    padding:18px 20px;margin:20px 0}
+  .wave-canvas-wrap canvas{display:block;width:100%;height:auto}
+  .wave-canvas-wrap .wave-caption{margin:10px 0 0}
+  .results{display:grid;gap:16px;margin-top:20px}
+  .result{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:20px}
+  .result h3{margin-bottom:4px}
+  .result h3 a{color:var(--navy);text-decoration:none}
+  .result h3 a:hover,.result h3 a:focus{color:var(--gold);text-decoration:underline}
+  .result .meta{font-size:.85rem;color:var(--muted);font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+  .result .snippet{margin:8px 0;color:#333a4a}
+  .result .scores{font-variant-numeric:tabular-nums;font-size:.92rem;color:var(--navy);font-weight:600}
+  .result mark{background:var(--gold-soft);color:var(--navy);padding:0 2px;border-radius:3px}
+  .live-badge{border:1px solid var(--gold);border-radius:999px;padding:2px 10px;color:var(--gold);
+    font-size:.78rem;font-weight:800;letter-spacing:.08em}
+  .deep-web{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
+  .panel{border:1px solid var(--gold);border-radius:12px;background:var(--paper);padding:20px;margin-top:24px}
+  .panel h3{margin-bottom:8px}
+  .serpent-counts{font-variant-numeric:tabular-nums;font-weight:700;color:var(--navy)}
+  .serpent-log{background:var(--navy);color:#dbe2ef;border-radius:10px;padding:14px 16px;margin-top:14px;
+    font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9rem;white-space:pre-wrap;min-height:3.2em}
+  .panel .btn{margin-right:8px;margin-top:10px}
+  .add-form{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+  @media (max-width:700px){.add-form{grid-template-columns:1fr}}
+  .add-form label{font-weight:700;display:block;font-size:.95rem}
+  .add-form input,.add-form select,.add-form textarea{width:100%;padding:10px;border:1px solid #b9b29a;
+    border-radius:8px;font:inherit;margin-top:4px;background:#fff}
+  .add-form .full{grid-column:1 / -1}
+  .trial-note{border:2px dashed var(--gold);background:#fff8e1;border-radius:10px;padding:14px 16px;margin-top:24px}
+  .trial-note strong{color:var(--navy)}
+  .live-status{font-weight:600;color:var(--navy);min-height:1.6em}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#top">Skip to content</a>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="index.html">Legacy Grove Codex</a>
+    <nav aria-label="Sections">
+      <a href="index.html#method">Method</a>
+      <a href="index.html#systems">Systems</a>
+      <a href="index.html#wealth">Wealth Agency</a>
+      <a href="index.html#desk">Service Desk</a>
+      <a href="record.html">Record</a>
+      <a href="search.html" aria-current="page">Search</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero" aria-labelledby="search-h">
+    <div class="wrap">
+      <p class="eyebrow">Legacy Grove Codex LLC · New York</p>
+      <h1 id="search-h">Wave <span class="gold">Search.</span></h1>
+      <p class="lede">A non-corporate search engine. The wave IS the environment — it shapes itself by relevance. Zero is the Still Point: at zero relevance, the field is flat and still. No tracking. No ads. Scores shown, not hidden.</p>
+
+      <form class="search-box" id="search-form" action="#" method="get">
+        <label class="skip-link" for="search-input">Search the Wave Index and live knowledge</label>
+        <input type="search" id="search-input" name="q" placeholder="Search the wave…" autocomplete="off">
+        <button type="submit" class="btn gold" id="search-btn">Search</button>
+      </form>
+
+      <div class="chips" id="example-chips" aria-label="Example searches">
+        <button type="button" class="chip" data-query="wave computer">wave computer</button>
+        <button type="button" class="chip" data-query="retainer">retainer</button>
+        <button type="button" class="chip" data-query="AgentTop">AgentTop</button>
+        <button type="button" class="chip" data-query="hounds">hounds</button>
+        <button type="button" class="chip" data-query="infinity pi">infinity pi</button>
+        <button type="button" class="chip" data-query="First Empire">First Empire</button>
+        <button type="button" class="chip" data-query="quantum">quantum</button>
+      </div>
+
+      <div class="mode-row" role="group" aria-label="Search mode">
+        <button type="button" class="mode-btn" data-mode="absorb" aria-pressed="true">~ Absorb</button>
+        <button type="button" class="mode-btn" data-mode="zero" aria-pressed="false">0 Hold at Zero</button>
+        <button type="button" class="mode-btn" data-mode="focus" aria-pressed="false">◎ Focus</button>
+      </div>
+      <p class="mode-desc" id="mode-desc" aria-live="polite">Absorb — broad. Any term can match, all sources open.</p>
+
+      <div class="controls">
+        <div>
+          <label for="type-filter">Type / source</label>
+          <select id="type-filter">
+            <option value="All" selected>All</option>
+            <option value="Page">Page</option>
+            <option value="Product">Product</option>
+            <option value="Module">Module</option>
+            <option value="Record">Record</option>
+            <option value="Live">Live</option>
+          </select>
+        </div>
+        <div>
+          <label for="sort-select">Sort</label>
+          <select id="sort-select">
+            <option value="relevance" selected>Relevance</option>
+            <option value="title">Title</option>
+          </select>
+        </div>
+        <p class="stats" id="index-stats">Index: —</p>
+      </div>
+
+      <div class="wave-canvas-wrap">
+        <canvas id="wave-canvas" width="960" height="160" aria-label="Relevance wave. Amplitude is relevance; at zero relevance the line is flat."></canvas>
+        <p class="wave-caption">Amplitude is relevance. At zero, the field is still.</p>
+      </div>
+
+      <p class="live-status" id="live-status" role="status"></p>
+      <p class="stats" id="result-count" aria-live="polite"></p>
+      <div class="results" id="results"></div>
+
+      <h3>Deep Web</h3>
+      <p>Wave Search does not scrape the deep web. Take this query out yourself:</p>
+      <div class="deep-web">
+        <a class="btn outline" id="deep-ddg" href="https://duckduckgo.com/?q=" target="_blank" rel="noopener">Search the deep web on DuckDuckGo</a>
+        <a class="btn outline" id="deep-brave" href="https://search.brave.com/search?q=" target="_blank" rel="noopener">Search the deep web on Brave</a>
+        <a class="btn outline" id="deep-google" href="https://www.google.com/search?q=" target="_blank" rel="noopener">Search the deep web on Google</a>
+      </div>
+
+      <div class="panel" aria-labelledby="serpent-h">
+        <h3 id="serpent-h">Serpent — the Ouroboros Crawler</h3>
+        <p>Serpent crawls only sources we approve. Its seed is the Wave Index corpus below — following links in a loop, Fetch → Parse → Tokenize → Index, one document at a time.</p>
+        <p class="serpent-counts" id="serpent-counts">Seed: 24 · Frontier: 24 · Visited: 0</p>
+        <p>
+          <button type="button" class="btn" id="serpent-step">Step</button>
+          <button type="button" class="btn gold" id="serpent-run">Run</button>
+          <button type="button" class="btn outline" id="serpent-reseed">Re-seed</button>
+        </p>
+        <div class="serpent-log" id="serpent-log" aria-live="polite">Serpent is coiled at the seed. Step or Run to crawl.</div>
+      </div>
+
+      <div class="panel" aria-labelledby="add-h">
+        <h3 id="add-h">Add Document</h3>
+        <p>Add a document to the Wave Index. It re-indexes live and is searchable immediately. Your index, your rules.</p>
+        <form class="add-form" id="add-form" action="#" method="get">
+          <div><label for="add-title">Title</label><input id="add-title" type="text" required autocomplete="off"></div>
+          <div><label for="add-type">Type</label>
+            <select id="add-type">
+              <option value="Page">Page</option>
+              <option value="Product">Product</option>
+              <option value="Module" selected>Module</option>
+              <option value="Record">Record</option>
+            </select>
+          </div>
+          <div class="full"><label for="add-tags">Tags (comma separated)</label><input id="add-tags" type="text" autocomplete="off"></div>
+          <div class="full"><label for="add-body">Body</label><textarea id="add-body" rows="4" required></textarea></div>
+        </form>
+        <p>
+          <button type="button" class="btn" id="add-btn">Add to index</button>
+          <button type="button" class="btn outline" id="reset-btn">Reset to original 24</button>
+          <span id="add-status" role="status"></span>
+        </p>
+      </div>
+
+      <div class="panel" aria-labelledby="principles-h">
+        <h3 id="principles-h">Principles</h3>
+        <ul>
+          <li>Non-corporate.</li>
+          <li>No tracking.</li>
+          <li>No ads.</li>
+          <li>No selling your data.</li>
+          <li>Scores shown, not hidden.</li>
+          <li>Your index, your rules.</li>
+          <li>Serpent crawls approved seeds only.</li>
+        </ul>
+      </div>
+
+      <div class="trial-note">
+        <strong>Public trial</strong>
+        <p>Public trial — Wave Index + live knowledge today; full Serpent web crawl is the next build. This page does not index the whole web.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Legacy Grove Codex LLC · New York · <a href="index.html">legacygrovecodex.com</a></p>
+  </div>
+</footer>
+
+<script>
+"use strict";
+
+/* ============ Corpus — 24 docs, facts/prices only as given ============ */
+var ORIGINAL_CORPUS = [
+  { id: "page-retainers", title: "Wealth Agency Retainers", type: "Page", url: "index.html#wealth",
+    tags: ["retainer", "wealth", "agency", "pricing"],
+    body: "Wealth Agency retainers: Standing By $350/mo, Agency Partner $750/mo, Fully Insulated $1,500/mo. You are not buying hours — you are buying standing access to an agency. The Treasurer split runs on cleared funds only: 25% tax reserve, 15% operations, 20% reinvest, 40% owner distribution." },
+  { id: "page-products", title: "Digital Products", type: "Page", url: "index.html#wealth",
+    tags: ["products", "store", "buy"],
+    body: "Digital products from the wave: Boss Software Sole Controller Starter Kit $29, AgentTop The Software Prompt $49, AgentTop Pro Complete Build Package $119. Buy once, delivered by email after purchase." },
+  { id: "page-desk", title: "Service Desk", type: "Page", url: "index.html#desk",
+    tags: ["work", "order", "desk", "5w"],
+    body: "The Service Desk opens numbered WG work orders built from Agent 5W+How — Who, What, When, Where, Why, and How. The brief composes itself, ready to copy and send. Work is delivered verified, held at Zero before release." },
+  { id: "page-record", title: "The Record", type: "Page", url: "record.html",
+    tags: ["record", "history", "shipped"],
+    body: "The Record holds dated entries of what was built and shipped, November 21 to 29, 2026. What was built, when it shipped — for the record books." },
+
+  { id: "prod-boss-kit", title: "Boss Software — Sole Controller Starter Kit", type: "Product", url: "index.html#wealth",
+    tags: ["boss", "software", "controller", "kit"],
+    body: "Boss Software is the sole controller over WaveOS systems, one queue and one truth. Release at positive infinity is arm-then-approve only — never automatic. The starter kit carries the spec, the verification gate, and the work-order template. Price $29." },
+  { id: "prod-agenttop", title: "AgentTop — The Software Prompt", type: "Product", url: "index.html#wealth",
+    tags: ["agenttop", "prompt", "build"],
+    body: "AgentTop is one master prompt commanding a full build, with a section-by-section breakdown and acceptance tests. The tests cover offline operation, Zero Lock, the agent mesh, and the verification gate. Price $49." },
+  { id: "prod-agenttop-pro", title: "AgentTop Pro — The Complete Build Package", type: "Product", url: "index.html#wealth",
+    tags: ["agenttop", "pro", "package", "bundle"],
+    body: "AgentTop Pro is the complete build package: the master prompt plus breakdown and acceptance tests, with the Boss Software kit bundled in. The prompt and the controller layer it runs under, delivered together. Price $119." },
+  { id: "prod-first-empire", title: "First Empire — Lite Skin Drop 001", type: "Product", url: "index.html#systems",
+    tags: ["empire", "skin", "godfather", "gold"],
+    body: "First Empire is Lite Skin Drop 001 in Black and Gold. The Godfather Edition bundle is $99, numbered 001 to 100; the vehicle wrap is $39 and the crew outfit is $19. Only the Godfather wears full gold — crew protection above gold." },
+
+  { id: "mod-wave-computer", title: "Wave Computer — Amulet Engine", type: "Module", url: "index.html#systems",
+    tags: ["wave", "computer", "amulet", "quantum", "serpent"],
+    body: "The Wave Computer is a quantum wave computer from a bronze amulet. Twin ouroboros serpents form the live phase loop: value equals tan of theta over 2, and Flip pi negates. Triangles are the plus and minus registers; the malachite core holds at Zero; the arrow releases arm-then-approve only. The Wave Computer releases only through the arrow." },
+  { id: "mod-indego", title: "Indego Core", type: "Module", url: "index.html#systems",
+    tags: ["indego", "tri-polar", "energy"],
+    body: "Indego is a tri-polar superhuman who absorbs energy through his eyes and focuses it back out. He is the third pole beyond plus and minus, focused toward technology and agency. We have been activated." },
+  { id: "mod-aegis", title: "Wave Aegis", type: "Module", url: "index.html#systems",
+    tags: ["aegis", "defense", "shield", "grounding"],
+    body: "The Wave Aegis is a defense field powered by Indego charge. Margin and grounding rules govern the field, and an UN-GROUNDED overload is refused rather than absorbed. The Aegis holds coherence at Zero." },
+  { id: "mod-boss", title: "Boss Software", type: "Module", url: "index.html#systems",
+    tags: ["boss", "controller", "gate", "verification"],
+    body: "Boss Software is the sole controller inside WaveOS, over all systems. It runs the verification gate: the machine never verifies or releases its own work. One queue, one truth, one direction." },
+  { id: "mod-hounds", title: "Hounds' House", type: "Module", url: "index.html#systems",
+    tags: ["hounds", "hades", "pack", "vesper", "onyx", "ember", "nyx"],
+    body: "Hounds' House is home to Hades' hell hounds — Vesper, Onyx, Ember, and Nyx. Each hound wears a nano suit and carries a wave weapon and a gate trap, all on Wave Frequency comms. The house holds four dens, a training facility, and a play yard." },
+  { id: "mod-feeding", title: "Feeding Ground", type: "Module", url: "index.html#systems",
+    tags: ["feeding", "hounds", "wave", "field"],
+    body: "The Feeding Ground is a wave-fed ground reached through Key 8, The Wave Field. Its richness depletes as the pack feeds and regrows with the wave. Feeding is coordinated on Wave Frequency." },
+  { id: "mod-infinity", title: "Infinity Engine", type: "Module", url: "index.html#systems",
+    tags: ["infinity", "pi", "quantum", "copy"],
+    body: "The Infinity Engine represents infinity as pi and scales negative, processing both positive infinity and negative infinity. Infinity is the boundary at pi, where the sign flips. The Quantum Copy spans negative infinity, zero, and positive infinity." },
+
+  { id: "rec-1121", title: "2026-11-21 WaveOS begins", type: "Record", url: "record.html",
+    tags: ["waveos", "begins", "infinity", "pi"],
+    body: "WaveOS begins: Interference Lab, EM Spectrum Stack, Wave Transistor, Infinity Engine. The founding idea — use quantum science to scale negative, represent infinity as pi, process infinity positive or negative." },
+  { id: "rec-1123", title: "2026-11-23 Indego Character Bible", type: "Record", url: "record.html",
+    tags: ["indego", "bible", "character"],
+    body: "The Indego Character Bible: the tri-polar superhuman absorbs energy through his eyes, holds it at Zero, focuses it toward technology and agency. We have been activated. Focus is the manager." },
+  { id: "rec-1124", title: "2026-11-24 Wealth Agency charter locked", type: "Record", url: "record.html",
+    tags: ["wealth", "charter", "retainer"],
+    body: "The Wealth Agency charter is locked. Retainer tiers $350, $750, $1,500 per month, Treasurer split 25/15/20/40 on cleared funds only. One test: did physical wealth reach the owner?" },
+  { id: "rec-1125", title: "2026-11-25 Site rebuilt quantumized", type: "Record", url: "record.html",
+    tags: ["site", "quantumized", "rebuild"],
+    body: "The Legacy Grove Codex site was started over rather than patched — rebuilt quantumized. Live wave field, state console, quantum clock, and a Service Desk composing numbered WG work orders." },
+  { id: "rec-1126", title: "2026-11-26 WaveOS v1.0 Indego into the Aegis", type: "Record", url: "record.html",
+    tags: ["waveos", "indego", "aegis"],
+    body: "WaveOS v1.0 wires Indego into the Aegis: absorbed energy feeds the power budget and Zero Lock holds coherence. Boss Software follows as sole controller in v1.1." },
+  { id: "rec-1127", title: "2026-11-27 WaveOS v1.4 Hounds' feeding ground", type: "Record", url: "record.html",
+    tags: ["waveos", "hounds", "feeding"],
+    body: "WaveOS v1.4 gives Hades' pack a wave-fed feeding ground through Key 8, The Wave Field. The hounds were geared in v1.2 and housed in v1.3, with a training facility and play yard." },
+  { id: "rec-1129-study", title: "2026-11-29 What People Are Buying study", type: "Record", url: "record.html",
+    tags: ["study", "buying", "market"],
+    body: "The What People Are Buying study: buyers pay for implementation, not information. Agent kits and done-for-you builds lead the market; information alone trails." },
+  { id: "rec-1129-store", title: "2026-11-29 Storefront live", type: "Record", url: "record.html",
+    tags: ["storefront", "stripe", "products"],
+    body: "The storefront goes live: Stripe products and retainers on sale. AgentTop $49, Boss Software Kit $29, AgentTop Pro $119, retainers from $350 per month." },
+  { id: "rec-1129-amulet", title: "2026-11-29 Wave Computer v1.5 Amulet Engine", type: "Record", url: "record.html",
+    tags: ["amulet", "engine", "v1.5"],
+    body: "Wave Computer v1.5, the Amulet Engine: a quantum computer from a bronze amulet. Twin serpents as a live phase loop, triangles as plus and minus registers, malachite core holding at Zero." }
+];
+
+/* ============ Engine: tokenizer + inverted index + BM25 + Wave boost ============ */
+var BM25_K1 = 1.5;
+var BM25_B = 0.75;
+
+function stemToken(t) {
+  if (t.length > 3 && t.charAt(t.length - 1) === "s") return t.slice(0, -1);
+  return t;
+}
+
+function tokenize(text) {
+  var raw = String(text || "").toLowerCase().split(/[^a-z0-9]+/);
+  var out = [];
+  for (var i = 0; i < raw.length; i++) {
+    var t = raw[i];
+    if (t.length >= 2) out.push(stemToken(t));
+  }
+  return out;
+}
+
+function docTokens(doc) {
+  return tokenize(doc.title + " " + (doc.tags || []).join(" ") + " " + doc.body);
+}
+
+function buildIndex(docs) {
+  var index = {};       // term -> { docId: tf }
+  var lengths = {};     // docId -> token count
+  var totalLen = 0;
+  docs.forEach(function (doc) {
+    var toks = docTokens(doc);
+    lengths[doc.id] = toks.length;
+    totalLen += toks.length;
+    var counts = {};
+    toks.forEach(function (t) { counts[t] = (counts[t] || 0) + 1; });
+    Object.keys(counts).forEach(function (t) {
+      if (!index[t]) index[t] = {};
+      index[t][doc.id] = counts[t];
+    });
+  });
+  return {
+    index: index,
+    lengths: lengths,
+    docCount: docs.length,
+    termCount: Object.keys(index).length,
+    avgLength: docs.length ? totalLen / docs.length : 0
+  };
+}
+
+function idf(term, idx) {
+  var df = idx.index[term] ? Object.keys(idx.index[term]).length : 0;
+  return Math.log(1 + (idx.docCount - df + 0.5) / (df + 0.5));
+}
+
+function bm25Score(doc, qTerms, idx) {
+  var dl = idx.lengths[doc.id] || 0;
+  var score = 0;
+  qTerms.forEach(function (term) {
+    var postings = idx.index[term];
+    if (!postings || !postings[doc.id]) return;
+    var tf = postings[doc.id];
+    var denom = tf + BM25_K1 * (1 - BM25_B + BM25_B * (idx.avgLength ? dl / idx.avgLength : 1));
+    score += idf(term, idx) * (tf * (BM25_K1 + 1)) / denom;
+  });
+  return score;
+}
+
+function waveBoost(doc, qTerms, mode) {
+  var titleToks = tokenize(doc.title);
+  var tagToks = tokenize((doc.tags || []).join(" "));
+  var boost = 0;
+  var seen = {};
+  qTerms.forEach(function (term) {
+    if (seen[term]) return;
+    seen[term] = true;
+    if (titleToks.indexOf(term) !== -1) boost += 3;
+    if (tagToks.indexOf(term) !== -1) boost += 2;
+  });
+  if (mode === "focus") boost = boost * 1.8;
+  return boost;
+}
+
+function docHasAllTerms(doc, qTerms) {
+  var toks = docTokens(doc);
+  for (var i = 0; i < qTerms.length; i++) {
+    if (toks.indexOf(qTerms[i]) === -1) return false;
+  }
+  return true;
+}
+
+function searchLocal(docs, idx, query, mode) {
+  var qTerms = tokenize(query);
+  if (!qTerms.length) return [];
+  var results = [];
+  docs.forEach(function (doc) {
+    if ((mode === "zero" || mode === "focus") && !docHasAllTerms(doc, qTerms)) return;
+    var bm = bm25Score(doc, qTerms, idx);
+    var wv = waveBoost(doc, qTerms, mode);
+    var combined = bm + wv;
+    if (combined > 0) {
+      results.push({ doc: doc, bm25: bm, wave: wv, combined: combined, live: false, source: "Wave Index" });
+    }
+  });
+  results.sort(function (a, b) { return b.combined - a.combined; });
+  return results;
+}
+
+/* Transparent Wave score for live hits: title term matches + snippet term matches. */
+function liveWaveScore(title, snippet, qTerms) {
+  var titleToks = tokenize(title);
+  var snipToks = tokenize(snippet);
+  var score = 0;
+  var seen = {};
+  qTerms.forEach(function (term) {
+    if (seen[term]) return;
+    seen[term] = true;
+    if (titleToks.indexOf(term) !== -1) score += 3;
+    var n = 0;
+    snipToks.forEach(function (t) { if (t === term) n++; });
+    score += Math.min(n, 5);
+  });
+  return score;
+}
+
+/* ============ Node export for headless verification (no effect in browser) ============ */
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = {
+    ORIGINAL_CORPUS: ORIGINAL_CORPUS,
+    tokenize: tokenize,
+    buildIndex: buildIndex,
+    searchLocal: searchLocal,
+    liveWaveScore: liveWaveScore
+  };
+}
+
+/* ============ Browser UI ============ */
+if (typeof document !== "undefined") {
+  (function () {
+    var corpus = JSON.parse(JSON.stringify(ORIGINAL_CORPUS));
+    var idx = buildIndex(corpus);
+    var mode = "absorb";
+    var liveResults = [];
+    var localResults = [];
+    var waveSet = [];      // [{amp}] for canvas; empty = flat line
+    var waveTime = 0;
+    var customCounter = 0;
+
+    function $(id) { return document.getElementById(id); }
+    var input = $("search-input");
+    var statsEl = $("index-stats");
+    var countEl = $("result-count");
+    var resultsEl = $("results");
+    var liveStatusEl = $("live-status");
+    var modeDescEl = $("mode-desc");
+    var typeFilter = $("type-filter");
+    var sortSelect = $("sort-select");
+
+    var MODE_DESCS = {
+      absorb: "Absorb — broad. Any term can match, all sources open.",
+      zero: "Hold at Zero — exact. Every term must be present; the wave stays flat unless there are exact hits.",
+      focus: "Focus — every term required, title and tag matches weigh heavier. Focus is the manager."
+    };
+
+    function escapeHtml(s) {
+      return String(s == null ? "" : s)
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    }
+
+    function highlight(text, qTerms) {
+      var safe = escapeHtml(text);
+      var seen = {};
+      qTerms.forEach(function (term) {
+        if (seen[term] || term.length < 2) return;
+        seen[term] = true;
+        var re = new RegExp("\\b(" + term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "s?)\\b", "gi");
+        safe = safe.replace(re, "<mark>$1</mark>");
+      });
+      return safe;
+    }
+
+    function fmt(n) { return (Math.round(n * 100) / 100).toFixed(2); }
+
+    function updateStats() {
+      statsEl.textContent = "Index: " + idx.docCount + " docs · " + idx.termCount +
+        " terms · avg length " + (Math.round(idx.avgLength * 10) / 10);
+    }
+
+    function updateDeepWeb(q) {
+      var enc = encodeURIComponent(q || "");
+      $("deep-ddg").href = "https://duckduckgo.com/?q=" + enc;
+      $("deep-brave").href = "https://search.brave.com/search?q=" + enc;
+      $("deep-google").href = "https://www.google.com/search?q=" + enc;
+    }
+
+    function visibleResults() {
+      var filter = typeFilter.value;
+      var all = localResults.concat(liveResults);
+      var filtered = all.filter(function (r) {
+        if (filter === "All") return true;
+        if (filter === "Live") return r.live;
+        return !r.live && r.doc.type === filter;
+      });
+      if (sortSelect.value === "title") {
+        filtered.sort(function (a, b) {
+          return (a.live ? a.title : a.doc.title).localeCompare(b.live ? b.title : b.doc.title);
+        });
+      } else {
+        filtered.sort(function (a, b) { return b.combined - a.combined; });
+      }
+      return filtered;
+    }
+
+    function render() {
+      var q = input.value.trim();
+      var qTerms = tokenize(q);
+      var rows = visibleResults();
+      resultsEl.innerHTML = "";
+      if (!q) {
+        countEl.textContent = "The field is still. Search to shape the wave.";
+      } else {
+        countEl.textContent = rows.length + " result" + (rows.length === 1 ? "" : "s") +
+          " for \"" + q + "\"";
+      }
+      rows.forEach(function (r) {
+        var card = document.createElement("article");
+        card.className = "result";
+        var title = r.live ? r.title : r.doc.title;
+        var url = r.live ? r.url : r.doc.url;
+        var snippet = r.live ? r.snippet : r.doc.body;
+        var meta = r.live ? ("Live · " + r.source) : (r.doc.type + " · Wave Index");
+
+        var metaP = document.createElement("p");
+        metaP.className = "meta";
+        metaP.textContent = meta + " ";
+        if (r.live) {
+          var badge = document.createElement("span");
+          badge.className = "live-badge";
+          badge.textContent = "LIVE";
+          metaP.appendChild(badge);
+        }
+        card.appendChild(metaP);
+
+        var h3 = document.createElement("h3");
+        var a = document.createElement("a");
+        a.href = url;
+        if (r.live) { a.target = "_blank"; a.rel = "noopener"; }
+        a.innerHTML = highlight(title, qTerms);
+        h3.appendChild(a);
+        card.appendChild(h3);
+
+        var snip = document.createElement("p");
+        snip.className = "snippet";
+        snip.innerHTML = highlight(snippet, qTerms);
+        card.appendChild(snip);
+
+        var scores = document.createElement("p");
+        scores.className = "scores";
+        scores.textContent = r.live
+          ? ("BM25: live · Wave: " + fmt(r.wave) + " · Combined: " + fmt(r.combined))
+          : ("BM25: " + fmt(r.bm25) + " · Wave: " + fmt(r.wave) + " · Combined: " + fmt(r.combined));
+        card.appendChild(scores);
+
+        resultsEl.appendChild(card);
+      });
+
+      /* Wave canvas set: top results by combined score; empty = flat line. */
+      var top = rows.slice().sort(function (a, b) { return b.combined - a.combined; }).slice(0, 6);
+      var maxScore = top.length ? top[0].combined : 0;
+      waveSet = (maxScore > 0)
+        ? top.map(function (r) { return { amp: (r.combined / maxScore) * 56, freq: 1 + top.indexOf(r) * 0.35 }; })
+        : [];
+    }
+
+    /* ---- Live Knowledge ---- */
+    function fetchWithTimeout(url, ms) {
+      var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+      var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, ms) : null;
+      var p = fetch(url, ctrl ? { signal: ctrl.signal } : undefined);
+      if (timer) p = p.then(function (r) { clearTimeout(timer); return r; },
+        function (e) { clearTimeout(timer); throw e; });
+      return p;
+    }
+
+    function fetchWikipedia(q, qTerms) {
+      var url = "https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=" +
+        encodeURIComponent(q) +
+        "&gsrlimit=5&prop=extracts&exintro=1&explaintext=1&exchars=400&format=json&origin=*";
+      return fetchWithTimeout(url, 8000).then(function (r) {
+        if (!r.ok) throw new Error("Wikipedia " + r.status);
+        return r.json();
+      }).then(function (data) {
+        var pages = (data && data.query && data.query.pages) || {};
+        return Object.keys(pages).map(function (k) {
+          var p = pages[k];
+          var title = p.title || "";
+          var snippet = p.extract || "";
+          var wave = liveWaveScore(title, snippet, qTerms);
+          return {
+            live: true, source: "Wikipedia", title: title, snippet: snippet,
+            url: "https://en.wikipedia.org/?curid=" + p.pageid,
+            bm25: 0, wave: wave, combined: wave
+          };
+        });
+      });
+    }
+
+    function fetchDuckDuckGo(q, qTerms) {
+      var url = "https://api.duckduckgo.com/?q=" + encodeURIComponent(q) +
+        "&format=json&no_html=1&skip_disambig=1";
+      return fetchWithTimeout(url, 8000).then(function (r) {
+        if (!r.ok) throw new Error("DuckDuckGo " + r.status);
+        return r.json();
+      }).then(function (data) {
+        var out = [];
+        if (data && data.Heading && data.AbstractText) {
+          var wave0 = liveWaveScore(data.Heading, data.AbstractText, qTerms);
+          out.push({
+            live: true, source: "DuckDuckGo", title: data.Heading, snippet: data.AbstractText,
+            url: data.AbstractURL || "https://duckduckgo.com/?q=" + encodeURIComponent(q),
+            bm25: 0, wave: wave0, combined: wave0
+          });
+        }
+        var topics = [];
+        (data.RelatedTopics || []).forEach(function (t) {
+          if (t && t.Text && t.FirstURL) topics.push(t);
+          if (t && t.Topics) t.Topics.forEach(function (s) {
+            if (s && s.Text && s.FirstURL) topics.push(s);
+          });
+        });
+        topics.slice(0, 5).forEach(function (t) {
+          var title = t.Text.split(" - ")[0];
+          var wave = liveWaveScore(title, t.Text, qTerms);
+          out.push({
+            live: true, source: "DuckDuckGo", title: title, snippet: t.Text,
+            url: t.FirstURL, bm25: 0, wave: wave, combined: wave
+          });
+        });
+        return out;
+      });
+    }
+
+    function runSearch() {
+      var q = input.value.trim();
+      updateDeepWeb(q);
+      liveResults = [];
+      localResults = searchLocal(corpus, idx, q, mode);
+      render();
+      if (!q) { liveStatusEl.textContent = ""; return; }
+      var qTerms = tokenize(q);
+      liveStatusEl.textContent = "Asking live knowledge…";
+      Promise.allSettled([fetchWikipedia(q, qTerms), fetchDuckDuckGo(q, qTerms)])
+        .then(function (settled) {
+          var ok = 0;
+          var merged = [];
+          settled.forEach(function (s) {
+            if (s.status === "fulfilled") { ok++; merged = merged.concat(s.value); }
+          });
+          if (ok === 0) {
+            liveStatusEl.textContent = "Live sources unreachable — Wave Index still works";
+            liveResults = [];
+          } else {
+            liveResults = merged;
+            liveStatusEl.textContent = "Live knowledge: " + merged.length + " hit" +
+              (merged.length === 1 ? "" : "s") + " (Wikipedia + DuckDuckGo instant answers).";
+          }
+          render();
+        });
+    }
+
+    /* ---- Controls ---- */
+    $("search-form").addEventListener("submit", function (e) { e.preventDefault(); runSearch(); });
+    input.addEventListener("input", function () { updateDeepWeb(input.value.trim()); });
+    document.querySelectorAll("#example-chips .chip").forEach(function (chip) {
+      chip.addEventListener("click", function () {
+        input.value = chip.getAttribute("data-query");
+        runSearch();
+      });
+    });
+    document.querySelectorAll(".mode-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        mode = btn.getAttribute("data-mode");
+        document.querySelectorAll(".mode-btn").forEach(function (b) {
+          b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+        });
+        modeDescEl.textContent = MODE_DESCS[mode];
+        runSearch();
+      });
+    });
+    typeFilter.addEventListener("change", render);
+    sortSelect.addEventListener("change", render);
+
+    /* ---- Add Document / Reset ---- */
+    $("add-btn").addEventListener("click", function () {
+      var title = $("add-title").value.trim();
+      var body = $("add-body").value.trim();
+      var status = $("add-status");
+      if (!title || !body) { status.textContent = "Title and body are required."; return; }
+      customCounter++;
+      corpus.push({
+        id: "custom-" + customCounter,
+        title: title,
+        type: $("add-type").value,
+        url: "search.html",
+        tags: $("add-tags").value.split(",").map(function (s) { return s.trim(); }).filter(Boolean),
+        body: body
+      });
+      idx = buildIndex(corpus);
+      updateStats();
+      resetSerpent();
+      status.textContent = "Added \"" + title + "\" — indexed and searchable now.";
+      runSearch();
+    });
+    $("reset-btn").addEventListener("click", function () {
+      corpus = JSON.parse(JSON.stringify(ORIGINAL_CORPUS));
+      idx = buildIndex(corpus);
+      updateStats();
+      resetSerpent();
+      $("add-status").textContent = "Index reset to the original 24.";
+      runSearch();
+    });
+
+    /* ---- Serpent crawler panel ---- */
+    var PHASES = ["Fetch", "Parse", "Tokenize", "Index"];
+    var serpent = { docPos: 0, phase: 0, visited: 0, timer: null };
+    var serpentLog = $("serpent-log");
+    var serpentCounts = $("serpent-counts");
+
+    function serpentRender() {
+      serpentCounts.textContent = "Seed: " + corpus.length +
+        " · Frontier: " + (corpus.length - serpent.visited) +
+        " · Visited: " + serpent.visited;
+    }
+    function resetSerpent() {
+      if (serpent.timer) { clearInterval(serpent.timer); serpent.timer = null; }
+      serpent.docPos = 0; serpent.phase = 0; serpent.visited = 0;
+      serpentLog.textContent = "Serpent is coiled at the seed. Step or Run to crawl.";
+      serpentRender();
+    }
+    function serpentStep() {
+      if (serpent.visited >= corpus.length) {
+        serpentLog.textContent = "Serpent has crawled the full seed — " + corpus.length +
+          " documents indexed. Re-seed to crawl again.";
+        return false;
+      }
+      var doc = corpus[serpent.docPos];
+      var phase = PHASES[serpent.phase];
+      serpentLog.textContent = "Serpent · " + phase + " → " + doc.title +
+        " (" + (serpent.docPos + 1) + "/" + corpus.length + ")";
+      serpent.phase++;
+      if (serpent.phase >= PHASES.length) {
+        serpent.phase = 0;
+        serpent.docPos++;
+        serpent.visited++;
+      }
+      serpentRender();
+      return true;
+    }
+    $("serpent-step").addEventListener("click", function () {
+      if (serpent.timer) { clearInterval(serpent.timer); serpent.timer = null; }
+      serpentStep();
+    });
+    $("serpent-run").addEventListener("click", function () {
+      if (serpent.timer) return;
+      serpent.timer = setInterval(function () {
+        if (!serpentStep()) { clearInterval(serpent.timer); serpent.timer = null; }
+      }, 220);
+    });
+    $("serpent-reseed").addEventListener("click", resetSerpent);
+
+    /* ---- Relevance wave canvas: flat at zero, time advances only with waves ---- */
+    var canvas = $("wave-canvas");
+    var ctx = canvas.getContext("2d");
+    function drawWave() {
+      var W = canvas.width, H = canvas.height, mid = H / 2;
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = "#101d33";
+      ctx.fillRect(0, 0, W, H);
+      if (!waveSet.length) {
+        /* Zero: a single flat center line. No idle animation, ever. */
+        ctx.strokeStyle = "#b98a1d";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(0, mid);
+        ctx.lineTo(W, mid);
+        ctx.stroke();
+      } else {
+        waveTime += 0.03; /* time advances only when waves exist */
+        waveSet.forEach(function (w, i) {
+          ctx.strokeStyle = i === 0 ? "#d9b45b" : "rgba(217,180,91," + (0.75 - i * 0.11) + ")";
+          ctx.lineWidth = i === 0 ? 2.5 : 1.6;
+          ctx.beginPath();
+          for (var x = 0; x <= W; x += 4) {
+            var y = mid + Math.sin((x / W) * Math.PI * 2 * w.freq + waveTime + i * 0.7) * w.amp;
+            if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        });
+      }
+      requestAnimationFrame(drawWave);
+    }
+
+    updateStats();
+    updateDeepWeb("");
+    resetSerpent();
+    render();
+    requestAnimationFrame(drawWave);
+  })();
+}
+</script>
+</body>
+</html>

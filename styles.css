@@ -162,3 +162,9 @@ footer p{margin:6px 0}
 .hero:has(.wave-field[data-state="-inf"]) .hero-art img{filter:grayscale(.55) brightness(.82);animation-duration:28s}
 .hero:has(.wave-field[data-state="inf"]) .hero-art img{animation-duration:9s;filter:brightness(1.08) saturate(1.12)}
 @media (prefers-reduced-motion:reduce){.hero-art img,.hero-art::after{animation:none}}
+
+/* Wave-field bars obey the state — Zero is the Still Point.
+   Caption canon: filed at -inf, flattened flat at 0, lifted only at +inf. */
+.wave-field[data-state="zero"] .wave-bars span{animation:none;height:8%}
+.wave-field[data-state="-inf"] .wave-bars span{animation-play-state:paused;opacity:.55}
+.wave-field[data-state="inf"] .wave-bars span{animation-duration:.9s}

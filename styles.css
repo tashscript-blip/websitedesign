@@ -140,3 +140,12 @@ footer p{margin:6px 0}
 .skip-link{position:absolute;left:-9999px}
 .skip-link:focus{position:static;background:#fff;padding:8px}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+/* Art layer — wave paintings (embedded, no external assets) */
+.hero-art{margin:28px 0;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--navy);box-shadow:0 12px 32px rgba(16,29,51,.18)}
+.hero-art img{display:block;width:100%;height:auto}
+.hero-art figcaption{background:var(--paper);color:var(--muted);font-size:.92rem;text-align:center;padding:10px 16px}
+.art-figure{margin:24px 0;text-align:center}
+.art-figure img{width:100%;max-width:520px;height:auto;display:block;margin:0 auto;border-radius:12px;border:1px solid var(--line);box-shadow:0 10px 28px rgba(16,29,51,.16)}
+.art-caption{color:var(--muted);font-size:.92rem;margin-top:10px;text-align:center}
+.wave-divider{height:6px;max-width:1020px;margin:0 auto;border-radius:999px;background:linear-gradient(90deg,transparent,var(--gold),var(--navy-2),var(--gold),transparent)}
